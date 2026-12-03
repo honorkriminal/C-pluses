@@ -57,7 +57,7 @@ int main()
             }
             else
             {
-                g_valve = ValveState::Open;
+                g_valve = nextValveState(action, g_valve);
                 ++g_operations;
                 std::cout << "Valve opened\n";
                 std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
@@ -67,7 +67,7 @@ int main()
         }
         else if (action == Action::CloseValve)
         {
-            g_valve = ValveState::Closed;
+            g_valve = nextValveState(action, g_valve);
             ++g_operations;
             std::cout << "Valve closed\n";
             std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
@@ -82,12 +82,8 @@ int main()
             }
             else
             {
-                g_moisture += limits::pulseIncrease;
-                if (g_moisture > limits::maxMoisture)
-                {
-                    g_moisture = limits::maxMoisture;
-                }
-                g_waterUsed += limits::pulseLiters;
+                g_moisture = nextMoisture(action, g_moisture);
+                g_waterUsed = nextWaterUsed(action, g_waterUsed);
                 ++g_operations;
                 std::cout << "Pulse completed\n";
                 std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";

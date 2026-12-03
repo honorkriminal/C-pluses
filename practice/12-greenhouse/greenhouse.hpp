@@ -40,3 +40,25 @@ constexpr ActionError validateAction(Action action, ValveState valve, Moisture m
         return ActionError::MoistureTooHighForPulse;
     return ActionError::None;
 }
+
+constexpr ValveState nextValveState(Action action, ValveState valve)
+{
+    if (action == Action::OpenValve)
+        return ValveState::Open;
+    if (action == Action::CloseValve)
+        return ValveState::Closed;
+    return valve;
+}
+
+constexpr Moisture nextMoisture(Action action, Moisture moisture)
+{
+    if (action != Action::PulseWater)
+        return moisture;
+    const Moisture increased = moisture + limits::pulseIncrease;
+    return increased > limits::maxMoisture ? limits::maxMoisture : increased;
+}
+
+constexpr Liters nextWaterUsed(Action action, Liters waterUsed)
+{
+    return action == Action::PulseWater ? waterUsed + limits::pulseLiters : waterUsed;
+}
