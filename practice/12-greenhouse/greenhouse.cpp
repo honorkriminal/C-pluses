@@ -6,6 +6,35 @@ ValveState g_valve{ValveState::Closed};
 OperationCount g_operations{0};
 Liters g_waterUsed{0};
 
+void printActionError(Action action, ActionError error)
+{
+    if (error == ActionError::ValveAlreadyOpen)
+        std::cout << (action == Action::OpenValve ? "Open denied\n" : "Pulse denied\n");
+    else if (error == ActionError::MoistureTooHighForOpen)
+        std::cout << "Open denied\n";
+    else if (error == ActionError::MoistureTooHighForPulse)
+        std::cout << "Pulse denied\n";
+}
+
+void printActionResult(Action action)
+{
+    switch (action)
+    {
+        case Action::Status:     std::cout << "Status\n"; break;
+        case Action::OpenValve:  std::cout << "Valve opened\n"; break;
+        case Action::CloseValve: std::cout << "Valve closed\n"; break;
+        case Action::PulseWater: std::cout << "Pulse completed\n"; break;
+        case Action::Exit:       break;
+    }
+}
+
+void printTelemetry(ValveState valve, Moisture moisture, Liters waterUsed)
+{
+    std::cout << "Valve open: " << (valve == ValveState::Open) << "\n";
+    std::cout << "Moisture: " << moisture << "%\n";
+    std::cout << "Water used: " << waterUsed << " L\n";
+}
+
 int main()
 {
     std::cout << "Moisture: ";
@@ -41,56 +70,18 @@ int main()
         {
             break;
         }
-        else if (action == Action::Status)
+        const ActionError error = validateAction(action, g_valve, g_moisture);
+        if (error != ActionError::None)
         {
-            ++g_operations;
-            std::cout << "Status\n";
-            std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
-            std::cout << "Moisture: " << g_moisture << "%\n";
-            std::cout << "Water used: " << g_waterUsed << " L\n";
+            printActionError(action, error);
+            continue;
         }
-        else if (action == Action::OpenValve)
-        {
-            if (validateAction(action, g_valve, g_moisture) != ActionError::None)
-            {
-                std::cout << "Open denied\n";
-            }
-            else
-            {
-                g_valve = nextValveState(action, g_valve);
-                ++g_operations;
-                std::cout << "Valve opened\n";
-                std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
-                std::cout << "Moisture: " << g_moisture << "%\n";
-                std::cout << "Water used: " << g_waterUsed << " L\n";
-            }
-        }
-        else if (action == Action::CloseValve)
-        {
-            g_valve = nextValveState(action, g_valve);
-            ++g_operations;
-            std::cout << "Valve closed\n";
-            std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
-            std::cout << "Moisture: " << g_moisture << "%\n";
-            std::cout << "Water used: " << g_waterUsed << " L\n";
-        }
-        else if (action == Action::PulseWater)
-        {
-            if (validateAction(action, g_valve, g_moisture) != ActionError::None)
-            {
-                std::cout << "Pulse denied\n";
-            }
-            else
-            {
-                g_moisture = nextMoisture(action, g_moisture);
-                g_waterUsed = nextWaterUsed(action, g_waterUsed);
-                ++g_operations;
-                std::cout << "Pulse completed\n";
-                std::cout << "Valve open: " << (g_valve == ValveState::Open) << "\n";
-                std::cout << "Moisture: " << g_moisture << "%\n";
-                std::cout << "Water used: " << g_waterUsed << " L\n";
-            }
-        }
+        g_valve = nextValveState(action, g_valve);
+        g_moisture = nextMoisture(action, g_moisture);
+        g_waterUsed = nextWaterUsed(action, g_waterUsed);
+        ++g_operations;
+        printActionResult(action);
+        printTelemetry(g_valve, g_moisture, g_waterUsed);
     }
 
     std::cout << "Operations: " << g_operations << "\n";
