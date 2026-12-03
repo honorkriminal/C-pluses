@@ -19,3 +19,24 @@ namespace limits
     constexpr Liters pulseLiters{5};
     constexpr OperationCount maxOperations{8};
 }
+
+constexpr bool isValidMoisture(Moisture moisture)
+{
+    return moisture >= limits::minMoisture && moisture <= limits::maxMoisture;
+}
+
+constexpr bool isKnownAction(int code)
+{
+    return code >= static_cast<int>(Action::Exit) && code <= static_cast<int>(Action::PulseWater);
+}
+
+constexpr ActionError validateAction(Action action, ValveState valve, Moisture moisture)
+{
+    if ((action == Action::OpenValve || action == Action::PulseWater) && valve == ValveState::Open)
+        return ActionError::ValveAlreadyOpen;
+    if (action == Action::OpenValve && moisture >= limits::openThreshold)
+        return ActionError::MoistureTooHighForOpen;
+    if (action == Action::PulseWater && moisture >= limits::pulseThreshold)
+        return ActionError::MoistureTooHighForPulse;
+    return ActionError::None;
+}

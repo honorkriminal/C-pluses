@@ -14,7 +14,7 @@ int main()
         std::cout << "Input error\n";
         return static_cast<int>(ExitCode::InputError);
     }
-    if (g_moisture < limits::minMoisture || g_moisture > limits::maxMoisture)
+    if (!isValidMoisture(g_moisture))
     {
         std::cout << "Invalid moisture\n";
         return static_cast<int>(ExitCode::InvalidMoisture);
@@ -31,6 +31,11 @@ int main()
             return static_cast<int>(ExitCode::InputError);
         }
 
+        if (!isKnownAction(code))
+        {
+            std::cout << "Unknown action\n";
+            continue;
+        }
         const auto action = static_cast<Action>(code);
         if (action == Action::Exit)
         {
@@ -46,11 +51,7 @@ int main()
         }
         else if (action == Action::OpenValve)
         {
-            if ((g_valve == ValveState::Open))
-            {
-                std::cout << "Open denied\n";
-            }
-            else if (g_moisture >= limits::openThreshold)
+            if (validateAction(action, g_valve, g_moisture) != ActionError::None)
             {
                 std::cout << "Open denied\n";
             }
@@ -75,11 +76,7 @@ int main()
         }
         else if (action == Action::PulseWater)
         {
-            if ((g_valve == ValveState::Open))
-            {
-                std::cout << "Pulse denied\n";
-            }
-            else if (g_moisture >= limits::pulseThreshold)
+            if (validateAction(action, g_valve, g_moisture) != ActionError::None)
             {
                 std::cout << "Pulse denied\n";
             }
@@ -97,10 +94,6 @@ int main()
                 std::cout << "Moisture: " << g_moisture << "%\n";
                 std::cout << "Water used: " << g_waterUsed << " L\n";
             }
-        }
-        else
-        {
-            std::cout << "Unknown action\n";
         }
     }
 
