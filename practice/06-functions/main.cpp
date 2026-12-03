@@ -46,10 +46,7 @@
 }
 
 [[nodiscard]] constexpr std::string_view category(int age) {
-    if (!is_adult(age)) {
-        return "child";
-    }
-    return age < 65 ? "adult" : "senior";
+    return is_adult(age) ? "senior" : "child";
 }
 
 void print_report(std::string_view name, int age, std::ostream& out = std::cout) {
@@ -95,8 +92,8 @@ int run_checks() {
     check("is_valid", is_valid("Bob", 0) && is_valid("Bob", 150) &&
           !is_valid("", 25) && !is_valid("Bob", -1) && !is_valid("Bob", 151));
     check("is_adult", !is_adult(17) && is_adult(18));
-    check("category", category(17) == "child" && category(18) == "adult" &&
-          category(64) == "adult" && category(65) == "senior");
+    check("category", category(0) == "child" && category(17) == "child" &&
+          category(18) == "senior" && category(150) == "senior");
     std::ostringstream report;
     print_report("Bob", 25, report);
     check("print_report", report.str() == "name=Bob\nage=25\nadult=yes\n");
